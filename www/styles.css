@@ -175,6 +175,39 @@ html, body {
   font-weight: 600;
 }
 
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lang-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border: 3px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.lang-btn {
+  min-height: 48px;
+  min-width: 96px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
 .header-actions {
   display: flex;
   gap: 8px;
@@ -390,6 +423,20 @@ html, body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 14px;
+}
+
+.big-btn-grid.three-cols {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mic-btn.listening {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+  color: var(--wrong-text);
+}
+
+.voice-banner {
+  margin-top: 12px;
 }
 
 .action-row {
@@ -985,7 +1032,8 @@ html, body {
     min-height: 54px;
     font-size: 1rem;
   }
-  .big-btn-grid {
+  .big-btn-grid,
+  .big-btn-grid.three-cols {
     grid-template-columns: 1fr;
   }
   .braille-box {

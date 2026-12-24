@@ -1,4 +1,4 @@
-const CACHE_NAME = 'braillebridge-v3';
+const CACHE_NAME = 'braillebridge-v4';
 const ASSETS = [
   './',
   './index.html',

@@ -46,6 +46,65 @@
     z: [1, 3, 5, 6]
   };
 
+  // Standard Bharati Braille (Tamil) dot-number patterns
+  // 12 Vowels (உயிரெழுத்துக்கள்) + 18 Consonants (மெய்யெழுத்துக்கள் அடிப்படை)
+  var TAMIL_DOTS = {
+    'அ': [1],
+    'ஆ': [3, 4, 5],
+    'இ': [2, 4],
+    'ஈ': [3, 5],
+    'உ': [1, 3, 6],
+    'ஊ': [1, 2, 5, 6],
+    'எ': [2, 6],
+    'ஏ': [1, 5],
+    'ஐ': [3, 4],
+    'ஒ': [1, 3, 4, 6],
+    'ஓ': [1, 3, 5],
+    'ஔ': [2, 4, 6],
+    'க': [1, 3],
+    'ங': [3, 4, 6],
+    'ச': [1, 4],
+    'ஞ': [2, 5],
+    'ட': [2, 3, 4, 5, 6],
+    'ண': [3, 4, 5, 6],
+    'த': [2, 3, 4, 5],
+    'ந': [1, 3, 4, 5],
+    'ப': [1, 2, 3, 4],
+    'ம': [1, 3, 4],
+    'ய': [1, 3, 4, 5, 6],
+    'ர': [1, 2, 3, 5],
+    'ல': [1, 2, 3],
+    'வ': [1, 2, 3, 6],
+    'ழ': [1, 2, 3, 5, 6],
+    'ள': [4, 5, 6],
+    'ற': [1, 2, 4, 5, 6],
+    'ன': [5, 6]
+  };
+
+  // Ordered list of the 30 core Tamil letters for Learn/Quiz views
+  var TAMIL_LETTERS = [
+    'அ', 'ஆ', 'இ', 'ஈ', 'உ', 'ஊ', 'எ', 'ஏ', 'ஐ', 'ஒ', 'ஓ', 'ஔ',
+    'க', 'ங', 'ச', 'ஞ', 'ட', 'ண', 'த', 'ந', 'ப', 'ம', 'ய', 'ர',
+    'ல', 'வ', 'ழ', 'ள', 'ற', 'ன'
+  ];
+
+  // Tamil vowel signs (matras), pulli (்), and aytham (ஃ) for full Tamil words
+  var TAMIL_SIGNS = {
+    '\u0BBE': { dots: [3, 4, 5], label: 'Tamil vowel sign aa (ா)' },
+    '\u0BBF': { dots: [2, 4], label: 'Tamil vowel sign i (ி)' },
+    '\u0BC0': { dots: [3, 5], label: 'Tamil vowel sign ii (ீ)' },
+    '\u0BC1': { dots: [1, 3, 6], label: 'Tamil vowel sign u (ு)' },
+    '\u0BC2': { dots: [1, 2, 5, 6], label: 'Tamil vowel sign uu (ூ)' },
+    '\u0BC6': { dots: [2, 6], label: 'Tamil vowel sign e (ெ)' },
+    '\u0BC7': { dots: [1, 5], label: 'Tamil vowel sign ee (ே)' },
+    '\u0BC8': { dots: [3, 4], label: 'Tamil vowel sign ai (ை)' },
+    '\u0BCA': { dots: [1, 3, 4, 6], label: 'Tamil vowel sign o (ொ)' },
+    '\u0BCB': { dots: [1, 3, 5], label: 'Tamil vowel sign oo (ோ)' },
+    '\u0BCC': { dots: [2, 4, 6], label: 'Tamil vowel sign au (ௌ)' },
+    '\u0BCD': { dots: [4], label: 'Tamil pulli (்)' },
+    '\u0B83': { dots: [6], label: 'Tamil aytham (ஃ)' }
+  };
+
   // Indicators (prefix cells)
   var CAPITAL_DOTS = [6];            // ⠠
   var NUMBER_DOTS = [3, 4, 5, 6];    // ⠼
@@ -189,6 +248,20 @@
           pushCell(sepDots, ch, ch === '.' ? 'Decimal point' : 'Numeric comma');
           continue;
         }
+      }
+
+      // Tamil letters (Bharati Braille)
+      if (TAMIL_DOTS[ch]) {
+        inNumberMode = false;
+        pushCell(TAMIL_DOTS[ch], ch, 'Tamil ' + ch);
+        continue;
+      }
+
+      // Tamil vowel signs, pulli (்), and aytham (ஃ)
+      if (TAMIL_SIGNS[ch]) {
+        inNumberMode = false;
+        pushCell(TAMIL_SIGNS[ch].dots, ch, TAMIL_SIGNS[ch].label);
+        continue;
       }
 
       // Letters A-Z / a-z
@@ -422,6 +495,9 @@
     dotsToUnicode: dotsToUnicode,
     dotsToBrf: dotsToBrf,
     LETTER_DOTS: LETTER_DOTS,
-    DIGIT_TO_LETTER: DIGIT_TO_LETTER
+    DIGIT_TO_LETTER: DIGIT_TO_LETTER,
+    TAMIL_DOTS: TAMIL_DOTS,
+    TAMIL_LETTERS: TAMIL_LETTERS,
+    TAMIL_SIGNS: TAMIL_SIGNS
   };
 });
