@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Accessibility - BrailleBridge: High-contrast offline Text-to-Braille and 6-dot Braille-to-Text converter with Speech and Vibration for blind users." />
+  <meta name="description" content="Accessibility - BrailleBridge: Offline Text-to-Braille converter, 6-dot Braille keypad, Learn A-Z cards, Practice Quiz, and History for blind users." />
   <title>Accessibility — BrailleBridge</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -44,271 +44,365 @@
     </div>
   </header>
 
+  <!-- TOP NAVIGATION TABS: Converter | Learn | Practice | History -->
+  <nav class="top-nav" role="tablist" aria-label="Main pages">
+    <div class="top-nav-inner">
+      <button
+        type="button"
+        role="tab"
+        id="nav-converter"
+        aria-selected="true"
+        aria-controls="page-converter"
+        aria-label="Converter page"
+        class="top-nav-btn active"
+      >
+        Converter
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="nav-learn"
+        aria-selected="false"
+        aria-controls="page-learn"
+        aria-label="Learn Braille A to Z page"
+        class="top-nav-btn"
+      >
+        Learn
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="nav-practice"
+        aria-selected="false"
+        aria-controls="page-practice"
+        aria-label="Practice Quiz page"
+        class="top-nav-btn"
+      >
+        Practice
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="nav-history"
+        aria-selected="false"
+        aria-controls="page-history"
+        aria-label="History page"
+        class="top-nav-btn"
+      >
+        History
+      </button>
+    </div>
+  </nav>
+
   <main id="main-content" class="container" role="main">
     <div id="sr-status" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-
-    <!-- Big Mode Switcher -->
-    <nav class="mode-switcher" role="tablist" aria-label="Choose BrailleBridge tool">
-      <button
-        type="button"
-        role="tab"
-        id="tab-to-braille"
-        aria-selected="true"
-        aria-controls="panel-to-braille"
-        aria-label="Text to Braille converter"
-        class="mode-btn active"
-      >
-        Text → Braille
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tab-to-text"
-        aria-selected="false"
-        aria-controls="panel-to-text"
-        aria-label="6-dot Braille to Text keypad"
-        class="mode-btn"
-      >
-        Braille → Text
-      </button>
-    </nav>
-
-    <!-- ==========================================
-         PANEL 1: TEXT TO BRAILLE CONVERTER
-         ========================================== -->
-    <section id="panel-to-braille" class="card" role="tabpanel" aria-labelledby="tab-to-braille">
-      <div class="section-head">
-        <h2 id="t2b-heading">Text → Braille Converter</h2>
-        <div class="stats-pill" id="stats-pill" aria-live="polite">0 chars &bull; 0 cells</div>
-      </div>
-
-      <label for="source-input" class="field-label">
-        Type English text (a–z, 0–9, space):
-      </label>
-      <textarea
-        id="source-input"
-        class="text-input"
-        rows="3"
-        placeholder="Type English text, e.g. hello 123"
-        aria-label="English text input for Braille conversion"
-        aria-describedby="input-help"
-      ></textarea>
-      <p id="input-help" class="helper-text">
-        Big Braille dots appear automatically below for every letter, digit, and space. Works completely offline.
-      </p>
-
-      <div class="chip-row" role="group" aria-label="Quick sample phrases">
-        <button type="button" class="chip" data-sample="Hello World" aria-label="Load sample text Hello World">Hello World</button>
-        <button type="button" class="chip" data-sample="Access 2026" aria-label="Load sample text Access 2026">Access 2026</button>
-        <button type="button" class="chip" data-sample="Help" aria-label="Load sample text Help">Help</button>
-        <button type="button" class="chip" data-sample="Room 104" aria-label="Load sample text Room 104">Room 104</button>
-      </div>
-
-      <!-- Primary Big Action Buttons -->
-      <div class="big-btn-grid">
-        <button type="button" id="btn-speak" class="btn btn-primary btn-xl" aria-label="Speak typed English text aloud">
-          <span aria-hidden="true">🔊</span> Speak Text
-        </button>
-        <button type="button" id="btn-clear" class="btn btn-secondary btn-xl" aria-label="Clear typed English text">
-          <span aria-hidden="true">✕</span> Clear
-        </button>
-      </div>
-
-      <div class="slider-row">
-        <label for="speech-rate" class="field-label inline">Speech speed: <span id="rate-value">1.0x</span></label>
-        <input type="range" id="speech-rate" min="0.5" max="1.8" step="0.1" value="1.0" aria-label="Speech speed from 0.5 to 1.8 times" />
-      </div>
-
-      <!-- Big Unicode Braille Output -->
-      <h3 class="sub-heading">Braille Output</h3>
-      <div
-        id="braille-output"
-        class="braille-box"
-        role="region"
-        aria-label="Converted Unicode Braille output"
-        aria-live="polite"
-        tabindex="0"
-      >Type text above to see Braille output.</div>
-
-      <!-- Big 6-Dot Visual Cells (Always Visible by Default) -->
-      <div class="section-head sub-head-row">
-        <h3 class="sub-heading">Big Braille Dots (Per Letter)</h3>
-        <button type="button" id="btn-toggle-dots" class="btn btn-ghost small" aria-expanded="true" aria-label="Hide or show big Braille dot cells">
-          Hide dots
-        </button>
-      </div>
-      <div id="cell-grid" class="cell-grid" role="list" aria-label="Large 6-dot Braille cells for each character"></div>
-
-      <!-- Secondary Actions (from Prompt 1, kept neatly) -->
-      <div class="action-row wrap">
-        <button type="button" id="btn-copy-braille" class="btn btn-secondary" aria-label="Copy Braille symbols to clipboard">
-          Copy Braille
-        </button>
-        <button type="button" id="btn-copy-brf" class="btn btn-secondary" aria-label="Copy BRF ASCII format to clipboard">
-          Copy BRF
-        </button>
-        <button type="button" id="btn-download-brf" class="btn btn-secondary" aria-label="Download BRF file for Braille embossers">
-          Download .brf
-        </button>
-        <button type="button" id="btn-vibrate" class="btn btn-secondary" aria-label="Play tactile vibration pulse for Braille output">
-          <span aria-hidden="true">📳</span> Tactile Pulse
-        </button>
-        <button type="button" id="btn-save" class="btn btn-ghost" aria-label="Save conversion to offline history">
-          Save
-        </button>
-      </div>
-
-      <div class="format-preview">
-        <span class="format-label">BRF ASCII:</span>
-        <code id="brf-output" class="brf-code">—</code>
-      </div>
-
-      <div class="toggle-row">
-        <label class="checkbox-label">
-          <input type="checkbox" id="chk-indicators" checked aria-label="Include Grade 1 capital and number indicators" />
-          Include Capital (⠠) &amp; Number (⠼) indicators
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="chk-auto-speak" aria-label="Auto speak after image scan" />
-          Auto-speak on OCR scan
-        </label>
-      </div>
-
-      <!-- Optional Camera OCR & Voice Input (preserved from Prompt 1) -->
-      <div class="action-row wrap">
-        <label class="btn btn-secondary file-btn" for="ocr-file-input" aria-label="Scan printed text image with camera or gallery">
-          <span aria-hidden="true">📷</span> Scan Image (OCR)
-          <input type="file" id="ocr-file-input" accept="image/*" capture="environment" />
-        </label>
-        <button type="button" id="btn-voice-input" class="btn btn-secondary" aria-label="Speak printed text into microphone">
-          <span aria-hidden="true">🎤</span> Voice Input
-        </button>
-      </div>
-      <div id="ocr-status" class="status-banner" role="status" hidden></div>
-    </section>
-
-    <!-- ==========================================
-         PANEL 2: 6-DOT BRAILLE TO TEXT KEYPAD
-         ========================================== -->
-    <section id="panel-to-text" class="card" role="tabpanel" aria-labelledby="tab-to-text" hidden>
-      <div class="section-head">
-        <h2 id="b2t-heading">6-Dot Braille → Text</h2>
-        <div class="stats-pill" id="b2t-mode-badge" aria-live="polite">Mode: Letters</div>
-      </div>
-
-      <p class="helper-text">
-        Tap the 6 big Braille dots below to build a letter or number. Your phone vibrates on every tap if supported.
-      </p>
-
-      <!-- Live Match Preview -->
-      <div class="match-banner" role="region" aria-label="Current dot pattern preview" aria-live="polite">
-        <div class="match-glyph" id="preview-braille" aria-hidden="true">⠀</div>
-        <div class="match-info">
-          <div class="match-letter" id="preview-letter">Space</div>
-          <div class="match-dots" id="preview-dots">Active dots: none (tap dots 1–6)</div>
-        </div>
-      </div>
-
-      <!-- HUGE 6-Dot Tactile Keypad -->
-      <!-- Standard Braille cell columns: Left = 1, 2, 3 | Right = 4, 5, 6 -->
-      <div class="braille-pad" role="group" aria-label="6-dot Braille input keypad">
-        <button type="button" class="dot-btn" data-dot="1" aria-pressed="false" aria-label="Braille Dot 1, top left, flat">
-          <span class="dot-num">1</span>
-          <span class="dot-state" aria-hidden="true">OFF</span>
-        </button>
-        <button type="button" class="dot-btn" data-dot="4" aria-pressed="false" aria-label="Braille Dot 4, top right, flat">
-          <span class="dot-num">4</span>
-          <span class="dot-state" aria-hidden="true">OFF</span>
-        </button>
-        <button type="button" class="dot-btn" data-dot="2" aria-pressed="false" aria-label="Braille Dot 2, middle left, flat">
-          <span class="dot-num">2</span>
-          <span class="dot-state" aria-hidden="true">OFF</span>
-        </button>
-        <button type="button" class="dot-btn" data-dot="5" aria-pressed="false" aria-label="Braille Dot 5, middle right, flat">
-          <span class="dot-num">5</span>
-          <span class="dot-state" aria-hidden="true">OFF</span>
-        </button>
-        <button type="button" class="dot-btn" data-dot="3" aria-pressed="false" aria-label="Braille Dot 3, bottom left, flat">
-          <span class="dot-num">3</span>
-          <span class="dot-state" aria-hidden="true">OFF</span>
-        </button>
-        <button type="button" class="dot-btn" data-dot="6" aria-pressed="false" aria-label="Braille Dot 6, bottom right, flat">
-          <span class="dot-num">6</span>
-          <span class="dot-state" aria-hidden="true">OFF</span>
-        </button>
-      </div>
-
-      <!-- Very Big Keypad Control Buttons -->
-      <div class="big-btn-grid">
-        <button type="button" id="btn-add-letter" class="btn btn-primary btn-xl" aria-label="Add matched letter or indicator to text">
-          + Add Letter
-        </button>
-        <button type="button" id="btn-add-space" class="btn btn-secondary btn-xl" aria-label="Add space to text">
-          ␣ Space
-        </button>
-        <button type="button" id="btn-delete-char" class="btn btn-secondary btn-xl" aria-label="Delete last character from text">
-          ⌫ Delete
-        </button>
-        <button type="button" id="btn-clear-b2t" class="btn btn-secondary btn-xl" aria-label="Clear all typed Braille and English text">
-          ✕ Clear
-        </button>
-      </div>
-
-      <!-- Composed English Text Output -->
-      <h3 class="sub-heading">English Text Output</h3>
-      <div
-        id="b2t-output"
-        class="decoded-box"
-        role="region"
-        aria-label="Composed English text from Braille keypad"
-        aria-live="polite"
-        tabindex="0"
-      >Tap dots above and press Add Letter.</div>
-
-      <div class="big-btn-grid single-or-pair">
-        <button type="button" id="btn-speak-b2t" class="btn btn-primary btn-xl" aria-label="Speak composed English text aloud">
-          <span aria-hidden="true">🔊</span> Speak Text
-        </button>
-        <button type="button" id="btn-copy-b2t" class="btn btn-secondary btn-xl" aria-label="Copy composed English text">
-          Copy Text
-        </button>
-      </div>
-
-      <p class="helper-text">
-        Tip: Tap dots <strong>3-4-5-6</strong> and press <strong>Add Letter</strong> to switch into Numbers mode (a–j become 1–9, 0). Tap <strong>6</strong> for Capital. Press <strong>Space</strong> to return to lowercase letters.
-      </p>
-
-      <!-- Paste Unicode Braille (extra helper preserved from Prompt 1) -->
-      <details class="details-box">
-        <summary>Or paste Unicode Braille symbols directly</summary>
-        <label for="paste-braille-input" class="field-label">Paste Unicode Braille (e.g. ⠓⠑⠇⠇⠕):</label>
-        <textarea
-          id="paste-braille-input"
-          class="text-input"
-          rows="2"
-          placeholder="Example: ⠓⠑⠇⠇⠕ ⠺⠕⠗⠇⠙"
-          aria-label="Paste Unicode Braille symbols to decode"
-        ></textarea>
-        <div class="action-row">
-          <button type="button" id="btn-decode-paste" class="btn btn-secondary" aria-label="Decode pasted Braille symbols into English text">
-            Decode Pasted Braille
-          </button>
-        </div>
-      </details>
-    </section>
-
-    <!-- Offline Status Banner for Keypad/Actions -->
     <div id="app-toast" class="status-banner" role="status" aria-live="polite" hidden></div>
 
-    <!-- Saved History (from Prompt 1) -->
-    <section class="card" aria-labelledby="history-heading">
+    <!-- ======================================================
+         PAGE 1: CONVERTER (Prompt 1 & Prompt 2 preserved)
+         ====================================================== -->
+    <div id="page-converter" role="tabpanel" aria-labelledby="nav-converter">
+      <nav class="mode-switcher" role="tablist" aria-label="Choose converter mode">
+        <button
+          type="button"
+          role="tab"
+          id="tab-to-braille"
+          aria-selected="true"
+          aria-controls="panel-to-braille"
+          aria-label="Text to Braille converter"
+          class="mode-btn active"
+        >
+          Text → Braille
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-to-text"
+          aria-selected="false"
+          aria-controls="panel-to-text"
+          aria-label="6-dot Braille to Text keypad"
+          class="mode-btn"
+        >
+          Braille → Text
+        </button>
+      </nav>
+
+      <!-- PANEL 1A: TEXT TO BRAILLE -->
+      <section id="panel-to-braille" class="card" role="tabpanel" aria-labelledby="tab-to-braille">
+        <div class="section-head">
+          <h2 id="t2b-heading">Text → Braille Converter</h2>
+          <div class="stats-pill" id="stats-pill" aria-live="polite">0 chars &bull; 0 cells</div>
+        </div>
+
+        <label for="source-input" class="field-label">
+          Type English text (a–z, 0–9, space):
+        </label>
+        <textarea
+          id="source-input"
+          class="text-input"
+          rows="3"
+          placeholder="Type English text, e.g. hello 123"
+          aria-label="English text input for Braille conversion"
+          aria-describedby="input-help"
+        ></textarea>
+        <p id="input-help" class="helper-text">
+          Big Braille dots appear below for each letter, digit, and space. Typed texts save automatically to History.
+        </p>
+
+        <div class="chip-row" role="group" aria-label="Quick sample phrases">
+          <button type="button" class="chip" data-sample="Hello World" aria-label="Load sample text Hello World">Hello World</button>
+          <button type="button" class="chip" data-sample="Access 2026" aria-label="Load sample text Access 2026">Access 2026</button>
+          <button type="button" class="chip" data-sample="Help" aria-label="Load sample text Help">Help</button>
+          <button type="button" class="chip" data-sample="Room 104" aria-label="Load sample text Room 104">Room 104</button>
+        </div>
+
+        <div class="big-btn-grid">
+          <button type="button" id="btn-speak" class="btn btn-primary btn-xl" aria-label="Speak typed English text aloud">
+            <span aria-hidden="true">🔊</span> Speak Text
+          </button>
+          <button type="button" id="btn-clear" class="btn btn-secondary btn-xl" aria-label="Clear typed English text">
+            <span aria-hidden="true">✕</span> Clear
+          </button>
+        </div>
+
+        <div class="slider-row">
+          <label for="speech-rate" class="field-label inline">Speech speed: <span id="rate-value">1.0x</span></label>
+          <input type="range" id="speech-rate" min="0.5" max="1.8" step="0.1" value="1.0" aria-label="Speech speed from 0.5 to 1.8 times" />
+        </div>
+
+        <h3 class="sub-heading">Braille Output</h3>
+        <div
+          id="braille-output"
+          class="braille-box"
+          role="region"
+          aria-label="Converted Unicode Braille output"
+          aria-live="polite"
+          tabindex="0"
+        >Type text above to see Braille output.</div>
+
+        <div class="section-head sub-head-row">
+          <h3 class="sub-heading">Big Braille Dots (Per Letter)</h3>
+          <button type="button" id="btn-toggle-dots" class="btn btn-ghost small" aria-expanded="true" aria-label="Hide or show big Braille dot cells">
+            Hide dots
+          </button>
+        </div>
+        <div id="cell-grid" class="cell-grid" role="list" aria-label="Large 6-dot Braille cells for each character"></div>
+
+        <div class="action-row wrap">
+          <button type="button" id="btn-copy-braille" class="btn btn-secondary" aria-label="Copy Braille symbols to clipboard">
+            Copy Braille
+          </button>
+          <button type="button" id="btn-copy-brf" class="btn btn-secondary" aria-label="Copy BRF ASCII format to clipboard">
+            Copy BRF
+          </button>
+          <button type="button" id="btn-download-brf" class="btn btn-secondary" aria-label="Download BRF file for Braille embossers">
+            Download .brf
+          </button>
+          <button type="button" id="btn-vibrate" class="btn btn-secondary" aria-label="Play tactile vibration pulse for Braille output">
+            <span aria-hidden="true">📳</span> Tactile Pulse
+          </button>
+          <button type="button" id="btn-save" class="btn btn-ghost" aria-label="Save conversion to History">
+            Save to History
+          </button>
+        </div>
+
+        <div class="format-preview">
+          <span class="format-label">BRF ASCII:</span>
+          <code id="brf-output" class="brf-code">—</code>
+        </div>
+
+        <div class="toggle-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-indicators" checked aria-label="Include Grade 1 capital and number indicators" />
+            Include Capital (⠠) &amp; Number (⠼) indicators
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-auto-speak" aria-label="Auto speak after image scan" />
+            Auto-speak on OCR scan
+          </label>
+        </div>
+
+        <div class="action-row wrap">
+          <label class="btn btn-secondary file-btn" for="ocr-file-input" aria-label="Scan printed text image with camera or gallery">
+            <span aria-hidden="true">📷</span> Scan Image (OCR)
+            <input type="file" id="ocr-file-input" accept="image/*" capture="environment" />
+          </label>
+          <button type="button" id="btn-voice-input" class="btn btn-secondary" aria-label="Speak printed text into microphone">
+            <span aria-hidden="true">🎤</span> Voice Input
+          </button>
+        </div>
+        <div id="ocr-status" class="status-banner" role="status" hidden></div>
+      </section>
+
+      <!-- PANEL 1B: 6-DOT BRAILLE TO TEXT KEYPAD -->
+      <section id="panel-to-text" class="card" role="tabpanel" aria-labelledby="tab-to-text" hidden>
+        <div class="section-head">
+          <h2 id="b2t-heading">6-Dot Braille → Text</h2>
+          <div class="stats-pill" id="b2t-mode-badge" aria-live="polite">Mode: Letters</div>
+        </div>
+
+        <p class="helper-text">
+          Tap the 6 big Braille dots below to build a letter or number. Your phone vibrates on every tap if supported.
+        </p>
+
+        <div class="match-banner" role="region" aria-label="Current dot pattern preview" aria-live="polite">
+          <div class="match-glyph" id="preview-braille" aria-hidden="true">⠀</div>
+          <div class="match-info">
+            <div class="match-letter" id="preview-letter">Space</div>
+            <div class="match-dots" id="preview-dots">Active dots: none (tap dots 1–6)</div>
+          </div>
+        </div>
+
+        <div class="braille-pad" role="group" aria-label="6-dot Braille input keypad">
+          <button type="button" class="dot-btn" data-dot="1" aria-pressed="false" aria-label="Braille Dot 1, top left, flat">
+            <span class="dot-num">1</span>
+            <span class="dot-state" aria-hidden="true">OFF</span>
+          </button>
+          <button type="button" class="dot-btn" data-dot="4" aria-pressed="false" aria-label="Braille Dot 4, top right, flat">
+            <span class="dot-num">4</span>
+            <span class="dot-state" aria-hidden="true">OFF</span>
+          </button>
+          <button type="button" class="dot-btn" data-dot="2" aria-pressed="false" aria-label="Braille Dot 2, middle left, flat">
+            <span class="dot-num">2</span>
+            <span class="dot-state" aria-hidden="true">OFF</span>
+          </button>
+          <button type="button" class="dot-btn" data-dot="5" aria-pressed="false" aria-label="Braille Dot 5, middle right, flat">
+            <span class="dot-num">5</span>
+            <span class="dot-state" aria-hidden="true">OFF</span>
+          </button>
+          <button type="button" class="dot-btn" data-dot="3" aria-pressed="false" aria-label="Braille Dot 3, bottom left, flat">
+            <span class="dot-num">3</span>
+            <span class="dot-state" aria-hidden="true">OFF</span>
+          </button>
+          <button type="button" class="dot-btn" data-dot="6" aria-pressed="false" aria-label="Braille Dot 6, bottom right, flat">
+            <span class="dot-num">6</span>
+            <span class="dot-state" aria-hidden="true">OFF</span>
+          </button>
+        </div>
+
+        <div class="big-btn-grid">
+          <button type="button" id="btn-add-letter" class="btn btn-primary btn-xl" aria-label="Add matched letter or indicator to text">
+            + Add Letter
+          </button>
+          <button type="button" id="btn-add-space" class="btn btn-secondary btn-xl" aria-label="Add space to text">
+            ␣ Space
+          </button>
+          <button type="button" id="btn-delete-char" class="btn btn-secondary btn-xl" aria-label="Delete last character from text">
+            ⌫ Delete
+          </button>
+          <button type="button" id="btn-clear-b2t" class="btn btn-secondary btn-xl" aria-label="Clear all typed Braille and English text">
+            ✕ Clear
+          </button>
+        </div>
+
+        <h3 class="sub-heading">English Text Output</h3>
+        <div
+          id="b2t-output"
+          class="decoded-box"
+          role="region"
+          aria-label="Composed English text from Braille keypad"
+          aria-live="polite"
+          tabindex="0"
+        >Tap dots above and press Add Letter.</div>
+
+        <div class="big-btn-grid">
+          <button type="button" id="btn-speak-b2t" class="btn btn-primary btn-xl" aria-label="Speak composed English text aloud">
+            <span aria-hidden="true">🔊</span> Speak Text
+          </button>
+          <button type="button" id="btn-copy-b2t" class="btn btn-secondary btn-xl" aria-label="Copy composed English text">
+            Copy Text
+          </button>
+        </div>
+
+        <p class="helper-text">
+          Tip: Tap dots <strong>3-4-5-6</strong> and press <strong>Add Letter</strong> for Numbers mode (a–j = 1–9, 0). Tap <strong>6</strong> for Capital. Press <strong>Space</strong> to return to letters.
+        </p>
+
+        <details class="details-box">
+          <summary>Or paste Unicode Braille symbols directly</summary>
+          <label for="paste-braille-input" class="field-label">Paste Unicode Braille (e.g. ⠓⠑⠇⠇⠕):</label>
+          <textarea
+            id="paste-braille-input"
+            class="text-input"
+            rows="2"
+            placeholder="Example: ⠓⠑⠇⠇⠕ ⠺⠕⠗⠇⠙"
+            aria-label="Paste Unicode Braille symbols to decode"
+          ></textarea>
+          <div class="action-row">
+            <button type="button" id="btn-decode-paste" class="btn btn-secondary" aria-label="Decode pasted Braille symbols into English text">
+              Decode Pasted Braille
+            </button>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- ======================================================
+         PAGE 2: LEARN BRAILLE (A–Z CARDS)
+         ====================================================== -->
+    <section id="page-learn" class="card" role="tabpanel" aria-labelledby="nav-learn" hidden>
       <div class="section-head">
-        <h2 id="history-heading">Saved History (Offline)</h2>
-        <button type="button" id="btn-clear-history" class="btn btn-ghost small" aria-label="Clear saved offline history">
-          Clear history
+        <h2 id="learn-heading">Learn Braille (A–Z)</h2>
+        <div class="stats-pill">26 Letters &bull; Offline</div>
+      </div>
+      <p class="helper-text">
+        Each card shows the English letter, big 6-dot Braille cell, raised dot numbers (left: 1,2,3 &bull; right: 4,5,6), and a Speak button.
+      </p>
+      <div id="learn-grid" class="learn-grid" role="list" aria-label="Braille alphabet cards from A to Z"></div>
+    </section>
+
+    <!-- ======================================================
+         PAGE 3: PRACTICE / QUIZ
+         ====================================================== -->
+    <section id="page-practice" class="card" role="tabpanel" aria-labelledby="nav-practice" hidden>
+      <div class="section-head">
+        <h2 id="practice-heading">Practice Quiz</h2>
+        <div class="stats-pill score-pill" id="quiz-score" aria-live="polite">Score: Correct 0, Total 0</div>
+      </div>
+
+      <div class="quiz-prompt-box" role="region" aria-label="Quiz Braille letter">
+        <p class="quiz-question">Which letter is this?</p>
+        <div class="quiz-braille-display">
+          <div id="quiz-dot-matrix" class="dot-matrix quiz-dots" aria-hidden="true"></div>
+          <div id="quiz-glyph" class="quiz-glyph" aria-hidden="true">⠁</div>
+        </div>
+        <p id="quiz-dot-hint" class="quiz-hint">Tap “Speak Hint” to hear the raised dot numbers.</p>
+      </div>
+
+      <div id="quiz-feedback" class="quiz-feedback" role="status" aria-live="assertive" hidden></div>
+
+      <div id="quiz-options" class="quiz-options" role="group" aria-label="Answer choices"></div>
+
+      <div class="big-btn-grid">
+        <button type="button" id="btn-next-question" class="btn btn-primary btn-xl" aria-label="Go to next quiz question">
+          Next Question →
+        </button>
+        <button type="button" id="btn-quiz-hint" class="btn btn-secondary btn-xl" aria-label="Speak dot numbers hint for this letter">
+          <span aria-hidden="true">🔊</span> Speak Hint
         </button>
       </div>
-      <div id="history-list" class="history-list" aria-live="polite">
+
+      <div class="action-row">
+        <button type="button" id="btn-reset-score" class="btn btn-ghost" aria-label="Reset quiz score to zero">
+          Reset Score
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         PAGE 4: HISTORY (LAST 10 TYPED TEXTS)
+         ====================================================== -->
+    <section id="page-history" class="card" role="tabpanel" aria-labelledby="nav-history" hidden>
+      <div class="section-head">
+        <h2 id="history-heading">History (Last 10)</h2>
+        <button type="button" id="btn-clear-history" class="btn btn-secondary" aria-label="Clear all saved history">
+          Clear History
+        </button>
+      </div>
+      <p class="helper-text">
+        Your last 10 typed texts are saved offline on this device. Tap <strong>Open</strong> to load any item back into the Converter, or <strong>Speak</strong> to hear it.
+      </p>
+      <div id="history-list" class="history-list" role="list" aria-live="polite">
         <p class="helper-text">No saved conversions yet.</p>
       </div>
     </section>
@@ -316,7 +410,7 @@
 
   <footer class="app-footer" role="contentinfo">
     <p><strong>Accessibility &mdash; BrailleBridge</strong> | Increasing print access for blind users.</p>
-    <p class="helper-text">100% offline core features &bull; No backend required &bull; Built inside <code>www/</code>.</p>
+    <p class="helper-text">Converter &bull; Learn &bull; Practice &bull; History &mdash; 100% offline in <code>www/</code>.</p>
   </footer>
 
   <script src="braille.js"></script>
