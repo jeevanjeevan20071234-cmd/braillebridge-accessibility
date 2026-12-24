@@ -1,0 +1,18 @@
+{
+  "name": "Accessibility — BrailleBridge",
+  "short_name": "BrailleBridge",
+  "description": "Convert printed text and images into Grade 1 Braille output, 6-dot tactile cells, BRF files, and speech.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f4c81",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

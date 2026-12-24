@@ -1,0 +1,20 @@
+{
+  "name": "accessibility-braillebridge",
+  "version": "1.0.0",
+  "description": "Accessibility — BrailleBridge: Convert printed text and scanned images into Grade 1 Braille output to increase print access for blind users.",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "build:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build-apk.ps1",
+    "test:braille": "node -e \"const b=require('./www/braille.js'); const r=b.convertText('Hello 2026!'); console.log(r); if(!r.unicode||!r.brf) process.exit(1);\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

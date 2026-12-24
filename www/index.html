@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="description" content="Accessibility - BrailleBridge: Convert printed text and scanned images into Grade 1 Braille output, 6-dot tactile cells, BRF files, and speech." />
+  <title>Accessibility — BrailleBridge</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <img src="icon.svg" alt="BrailleBridge logo" class="brand-icon" width="38" height="38" />
+      <div>
+        <h1 class="brand-title">Accessibility</h1>
+        <p class="brand-subtitle">BrailleBridge &bull; Printed Text to Braille</p>
+      </div>
+    </div>
+    <div class="header-actions" role="group" aria-label="Display settings">
+      <button type="button" id="btn-theme" class="icon-btn" aria-label="Switch color theme" title="Switch Light / Dark / High-Contrast">
+        <span aria-hidden="true">◐</span>
+        <span id="theme-label">Light</span>
+      </button>
+      <button type="button" id="btn-text-size" class="icon-btn" aria-label="Increase text size" title="Toggle large text">
+        <span aria-hidden="true">A+</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" role="main">
+    <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Input Mode Tabs -->
+    <section class="card" aria-labelledby="input-heading">
+      <div class="section-head">
+        <h2 id="input-heading">1. Printed Text Input</h2>
+        <div class="tab-bar" role="tablist" aria-label="Conversion direction">
+          <button type="button" role="tab" id="tab-to-braille" aria-selected="true" class="tab active">Text → Braille</button>
+          <button type="button" role="tab" id="tab-to-text" aria-selected="false" class="tab">Braille → Text</button>
+        </div>
+      </div>
+
+      <label for="source-input" id="input-label" class="field-label">
+        Type, paste, or scan printed text below:
+      </label>
+      <textarea
+        id="source-input"
+        class="text-input"
+        rows="4"
+        placeholder="Example: Welcome to BrailleBridge 2026!"
+        aria-describedby="input-help"
+      ></textarea>
+      <p id="input-help" class="helper-text">
+        Supports English letters (A–Z), numbers (0–9), punctuation, and multi-line text.
+      </p>
+
+      <div class="chip-row" aria-label="Sample texts">
+        <span class="chip-title">Quick samples:</span>
+        <button type="button" class="chip" data-sample="Hello World">Hello World</button>
+        <button type="button" class="chip" data-sample="Access for all 2026">Access 2026</button>
+        <button type="button" class="chip" data-sample="Room 104: Main Library, Ground Floor.">Signboard</button>
+        <button type="button" class="chip" data-sample="Take 1 tablet after breakfast.">Medicine Label</button>
+      </div>
+
+      <div class="action-row">
+        <label class="btn btn-secondary file-btn" for="ocr-file-input">
+          <span aria-hidden="true">📷</span> Scan Image (OCR)
+          <input type="file" id="ocr-file-input" accept="image/*" capture="environment" />
+        </label>
+        <button type="button" id="btn-voice-input" class="btn btn-secondary">
+          <span aria-hidden="true">🎤</span> Speak Text
+        </button>
+        <button type="button" id="btn-clear" class="btn btn-ghost">
+          Clear
+        </button>
+      </div>
+
+      <div id="ocr-status" class="status-banner" role="status" hidden></div>
+
+      <div class="toggle-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chk-indicators" checked />
+          Include Grade 1 Capital (⠠) &amp; Number (⠼) indicators
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chk-auto-speak" />
+          Auto-speak on scan
+        </label>
+      </div>
+    </section>
+
+    <!-- Braille Output -->
+    <section class="card" aria-labelledby="output-heading">
+      <div class="section-head">
+        <h2 id="output-heading">2. Braille Output</h2>
+        <div class="stats-pill" id="stats-pill" aria-live="polite">
+          0 chars &bull; 0 cells &bull; 0 raised dots
+        </div>
+      </div>
+
+      <div
+        id="braille-output"
+        class="braille-box"
+        role="region"
+        aria-label="Converted Braille output"
+        tabindex="0"
+      >Type text above to see Braille output here.</div>
+
+      <div class="format-preview">
+        <span class="format-label">BRF ASCII (for embossers):</span>
+        <code id="brf-output" class="brf-code">—</code>
+      </div>
+
+      <div class="action-row wrap">
+        <button type="button" id="btn-speak" class="btn btn-primary">
+          <span aria-hidden="true">🔊</span> Read Aloud
+        </button>
+        <button type="button" id="btn-copy-braille" class="btn btn-secondary">
+          Copy Braille
+        </button>
+        <button type="button" id="btn-copy-brf" class="btn btn-secondary">
+          Copy BRF
+        </button>
+        <button type="button" id="btn-download-brf" class="btn btn-secondary">
+          Download .brf
+        </button>
+        <button type="button" id="btn-vibrate" class="btn btn-secondary">
+          <span aria-hidden="true">📳</span> Tactile Pulse
+        </button>
+        <button type="button" id="btn-save" class="btn btn-ghost">
+          Save to History
+        </button>
+      </div>
+
+      <div class="slider-row">
+        <label for="speech-rate" class="field-label inline">Speech speed: <span id="rate-value">1.0x</span></label>
+        <input type="range" id="speech-rate" min="0.5" max="1.8" step="0.1" value="1.0" />
+      </div>
+    </section>
+
+    <!-- Tactile 6-Dot Cell Breakdown -->
+    <section class="card" aria-labelledby="dots-heading">
+      <div class="section-head">
+        <h2 id="dots-heading">3. 6-Dot Tactile Cell View</h2>
+        <button type="button" id="btn-toggle-dots" class="btn btn-ghost small" aria-expanded="true">
+          Hide cells
+        </button>
+      </div>
+      <p class="helper-text">
+        Standard 6-dot Braille cell layout: left column dots 1–2–3, right column dots 4–5–6. Raised dots are highlighted.
+      </p>
+      <div id="cell-grid" class="cell-grid" role="list" aria-label="Braille dot cell breakdown"></div>
+    </section>
+
+    <!-- Saved History -->
+    <section class="card" aria-labelledby="history-heading">
+      <div class="section-head">
+        <h2 id="history-heading">4. Saved History</h2>
+        <button type="button" id="btn-clear-history" class="btn btn-ghost small">
+          Clear history
+        </button>
+      </div>
+      <div id="history-list" class="history-list" aria-live="polite">
+        <p class="helper-text">No saved conversions yet. Click “Save to History” to store items offline.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" role="contentinfo">
+    <p><strong>Accessibility &mdash; BrailleBridge</strong> | Increasing print access for blind and visually impaired users.</p>
+    <p class="helper-text">Works offline for text-to-Braille, BRF export, dot-cell breakdown, and device speech. OCR requires internet the first time.</p>
+  </footer>
+
+  <script src="braille.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

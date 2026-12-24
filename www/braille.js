@@ -1,0 +1,329 @@
+/* BrailleBridge - Grade 1 English Braille & BRF Engine
+ * Converts printed text into Unicode Braille (U+2800..U+283F),
+ * Braille Ready Format (BRF ASCII), and 6-dot tactile cell data.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.BrailleEngine = factory();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var BRAILLE_BASE = 0x2800;
+
+  // Official North American Braille ASCII table indexed by 6-bit dot mask (dots 1..6)
+  var BRF_TABLE = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+
+  // Dot-number arrays for standard Grade 1 English Braille (a-z)
+  var LETTER_DOTS = {
+    a: [1],
+    b: [1, 2],
+    c: [1, 4],
+    d: [1, 4, 5],
+    e: [1, 5],
+    f: [1, 2, 4],
+    g: [1, 2, 4, 5],
+    h: [1, 2, 5],
+    i: [2, 4],
+    j: [2, 4, 5],
+    k: [1, 3],
+    l: [1, 2, 3],
+    m: [1, 3, 4],
+    n: [1, 3, 4, 5],
+    o: [1, 3, 5],
+    p: [1, 2, 3, 4],
+    q: [1, 2, 3, 4, 5],
+    r: [1, 2, 3, 5],
+    s: [2, 3, 4],
+    t: [2, 3, 4, 5],
+    u: [1, 3, 6],
+    v: [1, 2, 3, 6],
+    w: [2, 4, 5, 6],
+    x: [1, 3, 4, 6],
+    y: [1, 3, 4, 5, 6],
+    z: [1, 3, 5, 6]
+  };
+
+  // Indicators (prefix cells)
+  var CAPITAL_DOTS = [6];            // ⠠
+  var NUMBER_DOTS = [3, 4, 5, 6];    // ⠼
+  var LETTER_IND_DOTS = [5, 6];      // ⠰ (cancels numeric mode before a-j)
+
+  // Digits reuse a-j after the number indicator
+  var DIGIT_TO_LETTER = {
+    '1': 'a',
+    '2': 'b',
+    '3': 'c',
+    '4': 'd',
+    '5': 'e',
+    '6': 'f',
+    '7': 'g',
+    '8': 'h',
+    '9': 'i',
+    '0': 'j'
+  };
+
+  // Common 6-dot Grade 1 punctuation (single-cell & multi-cell)
+  var PUNCT_DOTS = {
+    ',': [[2]],
+    ';': [[2, 3]],
+    ':': [[2, 5]],
+    '.': [[2, 5, 6]],
+    '!': [[2, 3, 5]],
+    '?': [[2, 3, 6]],
+    "'": [[3]],
+    '-': [[3, 6]],
+    '/': [[3, 4]],
+    '(': [[5], [1, 2, 6]],
+    ')': [[5], [3, 4, 5]],
+    '"': [[2, 3, 6]],
+    '@': [[4], [1]],
+    '&': [[4], [1, 2, 3, 4, 6]],
+    '#': [[4, 5, 6], [1, 4, 5, 6]],
+    '+': [[5], [2, 3, 5]],
+    '=': [[5], [2, 3, 5, 6]],
+    '*': [[5], [3, 5]],
+    '%': [[4, 6], [3, 5, 6]],
+    '$': [[4], [2, 3, 4]]
+  };
+
+  function dotsToMask(dots) {
+    var mask = 0;
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      if (d >= 1 && d <= 6) {
+        mask |= 1 << (d - 1);
+      }
+    }
+    return mask;
+  }
+
+  function dotsToUnicode(dots) {
+    return String.fromCharCode(BRAILLE_BASE + dotsToMask(dots));
+  }
+
+  function dotsToBrf(dots) {
+    return BRF_TABLE.charAt(dotsToMask(dots));
+  }
+
+  function makeCell(dots, sourceChar, label) {
+    return {
+      char: dotsToUnicode(dots),
+      brf: dotsToBrf(dots),
+      dots: dots.slice(),
+      mask: dotsToMask(dots),
+      source: sourceChar,
+      label: label
+    };
+  }
+
+  /**
+   * Convert printed text to Grade 1 Braille.
+   * Options:
+   *   includeIndicators (boolean, default true): add capital (⠠) and number (⠼) signs
+   * Returns { unicode, brf, cells, stats }
+   */
+  function convertText(input, options) {
+    var text = typeof input === 'string' ? input : '';
+    var opts = options || {};
+    var includeIndicators = opts.includeIndicators !== false;
+
+    var unicode = '';
+    var brf = '';
+    var cells = [];
+    var inNumberMode = false;
+    var quoteOpen = true;
+    var raisedDotsCount = 0;
+    var totalCells = 0;
+
+    function pushCell(dots, source, label) {
+      var cell = makeCell(dots, source, label);
+      cells.push(cell);
+      unicode += cell.char;
+      brf += cell.brf;
+      if (source !== '\n') {
+        totalCells += 1;
+        raisedDotsCount += dots.length;
+      }
+    }
+
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+
+      if (ch === '\r') {
+        continue;
+      }
+
+      if (ch === '\n') {
+        inNumberMode = false;
+        unicode += '\n';
+        brf += '\n';
+        cells.push({ char: '\n', brf: '\n', dots: [], mask: 0, source: '\n', label: 'New line' });
+        continue;
+      }
+
+      if (ch === ' ' || ch === '\t') {
+        inNumberMode = false;
+        pushCell([], ' ', 'Space');
+        continue;
+      }
+
+      // Digits 0-9
+      if (DIGIT_TO_LETTER[ch]) {
+        if (includeIndicators && !inNumberMode) {
+          pushCell(NUMBER_DOTS, '#', 'Number sign');
+          inNumberMode = true;
+        }
+        var dLetter = DIGIT_TO_LETTER[ch];
+        pushCell(LETTER_DOTS[dLetter], ch, 'Digit ' + ch);
+        continue;
+      }
+
+      // Decimal point or comma inside a number keeps numeric mode active
+      if (inNumberMode && (ch === '.' || ch === ',')) {
+        var nextCh = text.charAt(i + 1);
+        if (DIGIT_TO_LETTER[nextCh]) {
+          var sepDots = ch === '.' ? [2, 5, 6] : [2];
+          pushCell(sepDots, ch, ch === '.' ? 'Decimal point' : 'Numeric comma');
+          continue;
+        }
+      }
+
+      // Letters A-Z / a-z
+      var lower = ch.toLowerCase();
+      if (LETTER_DOTS[lower]) {
+        var isUpper = ch !== lower && ch === ch.toUpperCase();
+        // Cancel numeric mode if a-j immediately follows a digit
+        if (includeIndicators && inNumberMode && lower >= 'a' && lower <= 'j') {
+          pushCell(LETTER_IND_DOTS, '', 'Letter indicator');
+        }
+        inNumberMode = false;
+
+        if (includeIndicators && isUpper) {
+          pushCell(CAPITAL_DOTS, '', 'Capital sign');
+        }
+        pushCell(LETTER_DOTS[lower], ch, (isUpper ? 'Capital ' : 'Letter ') + lower.toUpperCase());
+        continue;
+      }
+
+      // Smart quote open/close
+      if (ch === '"') {
+        inNumberMode = false;
+        var qDots = quoteOpen ? [2, 3, 6] : [3, 5, 6];
+        pushCell(qDots, ch, quoteOpen ? 'Opening quote' : 'Closing quote');
+        quoteOpen = !quoteOpen;
+        continue;
+      }
+
+      // Punctuation
+      inNumberMode = false;
+      if (PUNCT_DOTS[ch]) {
+        var seq = PUNCT_DOTS[ch];
+        for (var p = 0; p < seq.length; p++) {
+          pushCell(seq[p], ch, seq.length > 1 ? 'Symbol ' + ch + ' (' + (p + 1) + '/' + seq.length + ')' : 'Punctuation ' + ch);
+        }
+        continue;
+      }
+
+      // Unsupported character fallback: keep visible as blank spacer cell
+      pushCell([], ch, 'Unmapped (' + ch + ')');
+    }
+
+    return {
+      unicode: unicode,
+      brf: brf,
+      cells: cells,
+      stats: {
+        characters: text.replace(/\r/g, '').length,
+        brailleCells: totalCells,
+        raisedDots: raisedDotsCount
+      }
+    };
+  }
+
+  /**
+   * Reverse helper: convert Unicode Braille back to plain text (best-effort Grade 1).
+   */
+  function brailleToText(brailleStr) {
+    var maskToLetter = {};
+    var keys = Object.keys(LETTER_DOTS);
+    for (var i = 0; i < keys.length; i++) {
+      maskToLetter[dotsToMask(LETTER_DOTS[keys[i]])] = keys[i];
+    }
+    var letterToDigit = { a: '1', b: '2', c: '3', d: '4', e: '5', f: '6', g: '7', h: '8', i: '9', j: '0' };
+    var maskToPunct = {
+      2: ',',
+      6: ';',
+      18: ':',
+      50: '.',
+      22: '!',
+      38: '?',
+      4: "'",
+      36: '-',
+      12: '/'
+    };
+
+    var out = '';
+    var capNext = false;
+    var numMode = false;
+    var capMask = dotsToMask(CAPITAL_DOTS);
+    var numMask = dotsToMask(NUMBER_DOTS);
+    var letterIndMask = dotsToMask(LETTER_IND_DOTS);
+
+    for (var j = 0; j < brailleStr.length; j++) {
+      var ch = brailleStr.charAt(j);
+      var code = brailleStr.charCodeAt(j);
+      if (ch === '\n' || ch === '\r') {
+        out += ch;
+        capNext = false;
+        numMode = false;
+        continue;
+      }
+      if (code < BRAILLE_BASE || code > BRAILLE_BASE + 63) {
+        out += ch;
+        capNext = false;
+        numMode = false;
+        continue;
+      }
+      var mask = code - BRAILLE_BASE;
+      if (mask === 0) {
+        out += ' ';
+        capNext = false;
+        numMode = false;
+      } else if (mask === capMask) {
+        capNext = true;
+      } else if (mask === numMask) {
+        numMode = true;
+      } else if (mask === letterIndMask) {
+        numMode = false;
+      } else if (maskToLetter[mask]) {
+        var ltr = maskToLetter[mask];
+        if (numMode && letterToDigit[ltr]) {
+          out += letterToDigit[ltr];
+        } else {
+          out += capNext ? ltr.toUpperCase() : ltr;
+          capNext = false;
+        }
+      } else if (maskToPunct[mask]) {
+        out += maskToPunct[mask];
+        capNext = false;
+      } else {
+        out += '?';
+        capNext = false;
+        numMode = false;
+      }
+    }
+    return out;
+  }
+
+  return {
+    convertText: convertText,
+    brailleToText: brailleToText,
+    dotsToMask: dotsToMask,
+    dotsToUnicode: dotsToUnicode,
+    dotsToBrf: dotsToBrf,
+    LETTER_DOTS: LETTER_DOTS
+  };
+});
