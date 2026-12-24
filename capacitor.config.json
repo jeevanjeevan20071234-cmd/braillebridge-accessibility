@@ -1,6 +1,6 @@
 {
   "appId": "com.braillebridge.accessibility",
-  "appName": "Accessibility",
+  "appName": "BrailleBridge",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

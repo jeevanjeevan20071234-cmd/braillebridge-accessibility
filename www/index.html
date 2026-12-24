@@ -8,6 +8,7 @@
   <title>Accessibility — BrailleBridge</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-theme="contrast">
@@ -55,6 +56,16 @@
         >
           <span aria-hidden="true">◐</span>
           <span id="theme-label">Black/Yellow</span>
+        </button>
+        <button
+          type="button"
+          id="btn-install-pwa"
+          class="icon-btn install-btn"
+          aria-label="Install BrailleBridge app"
+          hidden
+        >
+          <span aria-hidden="true">⬇</span>
+          <span id="lbl-install">Install App</span>
         </button>
         <button
           type="button"
@@ -176,18 +187,26 @@
 
         <div class="chip-row" id="sample-chips" role="group" aria-label="Quick sample phrases"></div>
 
-        <!-- BIG PRIMARY ACTION BUTTONS: Speak Text | Voice Input (Mic) | Clear -->
-        <div class="big-btn-grid three-cols">
+        <!-- BIG PRIMARY ACTION BUTTONS: Speak Text | Voice Input (Mic) | Camera OCR | Clear -->
+        <div class="big-btn-grid">
           <button type="button" id="btn-speak" class="btn btn-primary btn-xl" aria-label="Speak text aloud">
             <span aria-hidden="true">🔊</span> <span id="lbl-speak">Speak Text</span>
           </button>
           <button type="button" id="btn-voice-input" class="btn btn-secondary btn-xl mic-btn" aria-label="Voice input microphone">
             <span aria-hidden="true">🎤</span> <span id="lbl-voice">Voice Input</span>
           </button>
+          <label class="btn btn-secondary btn-xl file-btn" for="ocr-file-input" aria-label="Camera OCR read English and Tamil text from photo or image">
+            <span aria-hidden="true">📷</span> <span id="lbl-ocr">Camera OCR</span>
+            <input type="file" id="ocr-file-input" accept="image/*" capture="environment" />
+          </label>
           <button type="button" id="btn-clear" class="btn btn-secondary btn-xl" aria-label="Clear text input">
             <span aria-hidden="true">✕</span> <span id="lbl-clear">Clear</span>
           </button>
         </div>
+
+        <p id="ocr-hint" class="helper-text">
+          Camera OCR reads both <strong>English &amp; Tamil</strong> from a photo or uploaded image and fills the box automatically (needs internet once for OCR data).
+        </p>
 
         <div id="ocr-status" class="status-banner voice-banner" role="status" aria-live="polite" hidden></div>
 
@@ -217,6 +236,9 @@
         <div id="cell-grid" class="cell-grid" role="list" aria-label="Large 6-dot Braille cells for each character"></div>
 
         <div class="action-row wrap">
+          <button type="button" id="btn-download-txt" class="btn btn-primary" aria-label="Download Braille result as a .txt file">
+            <span aria-hidden="true">⬇</span> <span id="lbl-download-txt">Download Braille (.txt)</span>
+          </button>
           <button type="button" id="btn-copy-braille" class="btn btn-secondary" aria-label="Copy Braille symbols to clipboard">
             Copy Braille
           </button>
@@ -247,13 +269,6 @@
           <label class="checkbox-label">
             <input type="checkbox" id="chk-auto-speak" aria-label="Auto speak after image scan" />
             <span id="lbl-chk-autospeak">Auto-speak on OCR scan</span>
-          </label>
-        </div>
-
-        <div class="action-row wrap">
-          <label class="btn btn-secondary file-btn" for="ocr-file-input" aria-label="Scan printed text image with camera or gallery">
-            <span aria-hidden="true">📷</span> <span id="lbl-ocr">Scan Image (OCR)</span>
-            <input type="file" id="ocr-file-input" accept="image/*" capture="environment" />
           </label>
         </div>
       </section>

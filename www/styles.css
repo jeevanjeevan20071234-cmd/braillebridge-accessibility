@@ -90,6 +90,10 @@ body.large-text {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -226,6 +230,11 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.install-btn {
+  background: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Top Navigation Tabs: Converter | Learn | Practice | History */

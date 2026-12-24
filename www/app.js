@@ -45,13 +45,22 @@
       showDots: 'Show dots',
       copyBraille: 'Copy Braille',
       copyBrf: 'Copy BRF',
+      downloadTxt: 'Download Braille (.txt)',
       downloadBrf: 'Download .brf',
+      installApp: 'Install App',
       tactilePulse: 'Tactile Pulse',
       saveToHistory: 'Save to History',
       brfLabel: 'BRF ASCII:',
       chkIndicators: 'Include Capital (⠠) & Number (⠼) indicators',
       chkAutoSpeak: 'Auto-speak on OCR scan',
-      scanImage: 'Scan Image (OCR)',
+      scanImage: 'Camera OCR',
+      ocrHint: 'Camera OCR reads both English & Tamil from a photo or uploaded image and fills the box automatically (needs internet once for OCR data).',
+      ocrLoading: 'Loading OCR engine (English + Tamil)…',
+      ocrScanning: function (pct) { return 'Reading English & Tamil text: ' + pct + '%'; },
+      ocrNoText: 'No readable English or Tamil text found in that image. Try brighter lighting.',
+      ocrDone: 'Image text extracted and converted to Braille!',
+      ocrOffline: 'OCR needs internet the first time to load Tesseract.js (eng+tam). You can still type text offline.',
+      txtDownloaded: 'Downloaded braillebridge-braille.txt ✓',
       dotsEmpty: 'Type English or Tamil text above to see big Braille dots for each letter.',
       b2tHeading: '6-Dot Braille → Text',
       b2tHelp: 'Tap the 6 big Braille dots below to build a letter or number. Your phone vibrates on every tap if supported.',
@@ -136,13 +145,22 @@
       showDots: 'புள்ளிகளைக் காட்டு',
       copyBraille: 'பிரெய்லி நகல்',
       copyBrf: 'BRF நகல்',
+      downloadTxt: 'பிரெய்லி பதிவிறக்கு (.txt)',
       downloadBrf: '.brf பதிவிறக்கு',
+      installApp: 'நிறுவுக',
       tactilePulse: 'அதிர்வு உணர்வு',
       saveToHistory: 'வரலாற்றில் சேமி',
       brfLabel: 'BRF ASCII:',
       chkIndicators: 'பெரிய எழுத்து (⠠) & எண் (⠼) குறியீடுகளைச் சேர்',
       chkAutoSpeak: 'OCR ஸ்கேன் பின் தானாகப் பேசு',
-      scanImage: 'படத்தை ஸ்கேன் செய் (OCR)',
+      scanImage: 'கேமரா OCR',
+      ocrHint: 'கேமரா OCR புகைப்படத்திலிருந்து தமிழ் மற்றும் ஆங்கில எழுத்துக்களைப் படித்து தானாகவே பெட்டியில் நிரப்பும்.',
+      ocrLoading: 'OCR இயந்திரம் ஏற்றப்படுகிறது (English + தமிழ்)…',
+      ocrScanning: function (pct) { return 'தமிழ் & ஆங்கில உரை படிக்கப்படுகிறது: ' + pct + '%'; },
+      ocrNoText: 'படத்தில் தெளிவான தமிழ் அல்லது ஆங்கில எழுத்துக்கள் கிடைக்கவில்லை.',
+      ocrDone: 'படத்தின் உரை எடுக்கப்பட்டு பிரெய்லியாக மாற்றப்பட்டது!',
+      ocrOffline: 'முதல் முறை OCR பயன்படுத்த இணையம் தேவை. உரையைத் தட்டச்சு செய்து ஆஃப்லைனில் பயன்படுத்தலாம்.',
+      txtDownloaded: 'braillebridge-braille.txt பதிவிறக்கப்பட்டது ✓',
       dotsEmpty: 'ஒவ்வொரு எழுத்தின் பெரிய பிரெய்லி புள்ளிகளைப் பார்க்க மேலே உரையைத் தட்டச்சு செய்யவும்.',
       b2tHeading: '6-புள்ளி பிரெய்லி → எழுத்து',
       b2tHelp: 'ஒரு எழுத்தை அல்லது எண்ணை உருவாக்க கீழே உள்ள 6 பெரிய புள்ளிகளைத் தட்டவும். ஒவ்வொரு தட்டலிலும் தொலைபேசி அதிரும்.',
@@ -217,7 +235,8 @@
     quizCorrect: 0,
     quizTotal: 0,
     recognition: null,
-    isListening: false
+    isListening: false,
+    deferredInstallPrompt: null
   };
 
   var el = {
@@ -231,6 +250,8 @@
     appToast: document.getElementById('app-toast'),
     btnTheme: document.getElementById('btn-theme'),
     themeLabel: document.getElementById('theme-label'),
+    btnInstallPwa: document.getElementById('btn-install-pwa'),
+    lblInstall: document.getElementById('lbl-install'),
     btnTextSize: document.getElementById('btn-text-size'),
 
     navConverter: document.getElementById('nav-converter'),
@@ -269,6 +290,8 @@
     lblSpeechSpeed: document.getElementById('lbl-speech-speed'),
     speechRate: document.getElementById('speech-rate'),
     rateValue: document.getElementById('rate-value'),
+    btnDownloadTxt: document.getElementById('btn-download-txt'),
+    lblDownloadTxt: document.getElementById('lbl-download-txt'),
     btnCopyBraille: document.getElementById('btn-copy-braille'),
     btnCopyBrf: document.getElementById('btn-copy-brf'),
     btnDownloadBrf: document.getElementById('btn-download-brf'),
@@ -281,6 +304,7 @@
     lblChkAutospeak: document.getElementById('lbl-chk-autospeak'),
     ocrFileInput: document.getElementById('ocr-file-input'),
     lblOcr: document.getElementById('lbl-ocr'),
+    ocrHint: document.getElementById('ocr-hint'),
     ocrStatus: document.getElementById('ocr-status'),
 
     b2tHeading: document.getElementById('b2t-heading'),
@@ -473,6 +497,8 @@
     el.lblBrailleOutput.textContent = tr.brailleOutput;
     el.lblBigDots.textContent = tr.bigDots;
     el.btnToggleDots.textContent = state.showCells ? tr.hideDots : tr.showDots;
+    el.lblDownloadTxt.textContent = tr.downloadTxt;
+    el.lblInstall.textContent = tr.installApp;
     el.btnCopyBraille.textContent = tr.copyBraille;
     el.btnCopyBrf.textContent = tr.copyBrf;
     el.btnDownloadBrf.textContent = tr.downloadBrf;
@@ -482,6 +508,7 @@
     el.lblChkIndicators.textContent = tr.chkIndicators;
     el.lblChkAutospeak.textContent = tr.chkAutoSpeak;
     el.lblOcr.textContent = tr.scanImage;
+    el.ocrHint.textContent = tr.ocrHint;
 
     el.b2tHeading.textContent = tr.b2tHeading;
     el.b2tHelp.textContent = tr.b2tHelp;
@@ -1213,6 +1240,41 @@
     document.body.removeChild(ta);
   }
 
+  function downloadBrailleTxt() {
+    var source = el.sourceInput.value.trim();
+    var unicode = state.lastResult.unicode;
+    if (!unicode || !source) {
+      showToast(t().enterTextFirst);
+      return;
+    }
+    var lines = [
+      'BrailleBridge — Braille Output',
+      '==============================',
+      '',
+      'Input Text:',
+      source,
+      '',
+      'Unicode Braille:',
+      unicode,
+      '',
+      'BRF ASCII:',
+      state.lastResult.brf,
+      '',
+      'Cells: ' + state.lastResult.stats.brailleCells + ' | Raised Dots: ' + state.lastResult.stats.raisedDots
+    ];
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'braillebridge-braille.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    vibrate(35);
+    showToast(t().txtDownloaded);
+  }
+
   function downloadBrf() {
     var content = state.lastResult.brf;
     if (!content) {
@@ -1258,10 +1320,10 @@
       script.async = true;
       script.onload = function () {
         if (window.Tesseract) resolve(window.Tesseract);
-        else reject(new Error('OCR library failed to load.'));
+        else reject(new Error(t().ocrOffline));
       };
       script.onerror = function () {
-        reject(new Error('Offline: OCR needs internet once.'));
+        reject(new Error(t().ocrOffline));
       };
       document.head.appendChild(script);
     });
@@ -1269,28 +1331,29 @@
 
   function handleImageScan(file) {
     if (!file) return;
-    showBanner('OCR…');
+    showBanner(t().ocrLoading);
     loadTesseract().then(function (Tesseract) {
-      return Tesseract.recognize(file, 'eng', {
+      return Tesseract.recognize(file, 'eng+tam', {
         logger: function (m) {
           if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-            el.ocrStatus.textContent = 'OCR: ' + Math.round(m.progress * 100) + '%';
+            el.ocrStatus.textContent = t().ocrScanning(Math.round(m.progress * 100));
           }
         }
       });
     }).then(function (result) {
       var extracted = (result && result.data && result.data.text ? result.data.text : '').trim();
       if (!extracted) {
-        showBanner('No readable text found.');
+        showBanner(t().ocrNoText);
         return;
       }
       el.sourceInput.value = extracted;
       updateConversion();
       addHistoryItem(extracted, state.lastResult.unicode, true);
-      showBanner('OCR ✓');
+      vibrate([45, 30, 45]);
+      showBanner(t().ocrDone);
       if (el.chkAutoSpeak.checked) speakText(extracted);
     }).catch(function (err) {
-      showBanner(err.message || 'OCR failed.');
+      showBanner((err && err.message) ? err.message : t().ocrOffline);
     }).finally(function () {
       el.ocrFileInput.value = '';
     });
@@ -1345,6 +1408,7 @@
     renderCells(el.sourceInput.value ? state.lastResult.cells : []);
   });
 
+  el.btnDownloadTxt.addEventListener('click', downloadBrailleTxt);
   el.btnCopyBraille.addEventListener('click', function () { copyText(state.lastResult.unicode, t().copyBraille); });
   el.btnCopyBrf.addEventListener('click', function () { copyText(state.lastResult.brf, 'BRF'); });
   el.btnDownloadBrf.addEventListener('click', downloadBrf);
@@ -1430,6 +1494,28 @@
     el.body.classList.toggle('large-text', state.largeText);
     el.btnTextSize.textContent = state.largeText ? 'A-' : 'A+';
     vibrate(30);
+  });
+
+  // PWA Install Prompt
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+    el.btnInstallPwa.hidden = false;
+  });
+
+  el.btnInstallPwa.addEventListener('click', function () {
+    if (!state.deferredInstallPrompt) return;
+    state.deferredInstallPrompt.prompt();
+    state.deferredInstallPrompt.userChoice.then(function () {
+      state.deferredInstallPrompt = null;
+      el.btnInstallPwa.hidden = true;
+    }).catch(function () { /* ignore */ });
+  });
+
+  window.addEventListener('appinstalled', function () {
+    state.deferredInstallPrompt = null;
+    el.btnInstallPwa.hidden = true;
+    showToast('BrailleBridge installed!');
   });
 
   // Preload voices so ta-IN / en-IN voices are ready when user taps Speak
